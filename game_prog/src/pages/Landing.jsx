@@ -492,7 +492,7 @@ function Footer() {
 
 // MAIN APPLICATION
 
-export default function App() {
+export default function Landing() {
 
   return (
 
