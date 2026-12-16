@@ -1,27 +1,185 @@
-import { useGames } from "../hooks/useGames";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useAuth } from "../hooks/useAuth";
+import { useGames } from "../hooks/useGames";
+
 import { signOut } from "../services/auth";
+import { filterGames } from "../utils/gameLogic";
+
+import type {
+  Game,
+  GameFilter,
+  GameInput
+} from "../types/game";
+
+import DashboardNavbar from "../components/dashboard/DashboardNavbar";
+import DashboardStats from "../components/dashboard/DashboardStats";
+import GameCardGrid from "../components/dashboard/GameGrid";
+import GameFilters from "../components/dashboard/GameFilters";
+import GameForm from "../components/dashboard/GameForm";
+import GameModal from "../components/dashboard/GameModal";
+
+import "../styles/dashboard.css";
 
 export default function Dashboard() {
 
   const { user } = useAuth();
+
+  const navigate = useNavigate();
+
   const {
     games,
     loading,
-    error: gamesError
+    saving,
+    error,
+    loadGames,
+    createGame,
+    editGame,
+    removeGame,
+    clearError
   } = useGames();
-  const navigate = useNavigate();
 
-  const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [filter, setFilter] =
+    useState<GameFilter>("all");
+
+  const [search, setSearch] =
+    useState("");
+
+  const [editingGame, setEditingGame] =
+    useState<Game | null>(null);
+
+  const [loggingOut, setLoggingOut] =
+    useState(false);
+
+  const [logoutError, setLogoutError] =
+    useState("");
+
+  const [notification, setNotification] =
+    useState("");
+
+  const busy = saving || loggingOut;
+
+  // FILTER AND SEARCH GAMES
+
+  const filteredGames = filterGames(
+    games,
+    filter
+  ).filter((game) =>
+
+    game.name
+      .toLowerCase()
+      .includes(search.trim().toLowerCase())
+
+  );
+
+  // ADD GAME
+
+  async function handleAddGame(
+    game: GameInput
+  ): Promise<boolean> {
+
+    setNotification("");
+
+    const success = await createGame(game);
+
+    if (success) {
+
+      setFilter("all");
+      setSearch("");
+
+      setNotification(
+        `${game.name} added to your library.`
+      );
+
+      document
+        .getElementById("library")
+        ?.scrollIntoView({
+          behavior: "smooth"
+        });
+
+    }
+
+    return success;
+
+  }
+
+  // OPEN EDIT MODAL
+
+  function handleOpenEdit(game: Game) {
+
+    clearError();
+    setNotification("");
+
+    setEditingGame(game);
+
+  }
+
+  // SAVE EDITED GAME
+
+  async function handleEditGame(
+    game: GameInput
+  ): Promise<boolean> {
+
+    if (!editingGame) {
+      return false;
+    }
+
+    const success = await editGame(
+      editingGame.id,
+      game
+    );
+
+    if (success) {
+
+      setEditingGame(null);
+
+      setNotification(
+        `${game.name} updated successfully.`
+      );
+
+    }
+
+    return success;
+
+  }
+
+  // REMOVE GAME
+
+  async function handleRemoveGame(game: Game) {
+
+    const confirmed = window.confirm(
+      `Remove "${game.name}" from your library?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setNotification("");
+
+    const success = await removeGame(game.id);
+
+    if (success) {
+
+      setNotification(
+        `${game.name} removed from your library.`
+      );
+
+    }
+
+  }
+
+  // LOGOUT
 
   async function handleLogout() {
 
-    setSubmitting(true);
-    setError("");
+    if (busy) {
+      return;
+    }
+
+    setLoggingOut(true);
+    setLogoutError("");
 
     try {
 
@@ -37,7 +195,7 @@ export default function Dashboard() {
 
     } catch (error) {
 
-      setError(
+      setLogoutError(
         error instanceof Error
           ? error.message
           : "Could not sign out."
@@ -45,94 +203,195 @@ export default function Dashboard() {
 
     } finally {
 
-      setSubmitting(false);
+      setLoggingOut(false);
 
     }
 
   }
 
   return (
-    <main style={{ padding: "2rem" }}>
+    <div className="dashboard-page">
 
-      <h1>My Games</h1>
+      <DashboardNavbar
+        email={user?.email ?? ""}
+        onLogout={handleLogout}
+        loggingOut={busy}
+      />
 
-      <p>Signed in as {user?.email}</p>
+      <main className="dashboard-main">
 
-      <p>
-        The new React dashboard is under development.
-      </p>
+        <section className="dashboard-welcome">
 
-      <div style={{ marginTop: "2rem" }}>
+          <p className="dashboard-eyebrow">
+            Your personal gaming library
+          </p>
 
-        <h2>Database Connection Test</h2>
+          <h1>My Dashboard</h1>
 
-        {loading ? (
+          <p>
+            Track your progress, organise your games
+            and build your personal collection.
+          </p>
 
-          <p>Loading your games...</p>
+        </section>
 
-        ) : gamesError ? (
+        {!loading && (
 
-          <p role="alert">{gamesError}</p>
-
-        ) : (
-
-          <>
-
-            <p>
-              Successfully loaded {games.length} games.
-            </p>
-
-            <ul style={{
-              paddingLeft: "1.5rem",
-              marginTop: "1rem"
-            }}>
-
-              {games.map((game) => (
-
-                <li key={game.id}>
-                  {game.name} — {game.status}
-                </li>
-
-              ))}
-
-            </ul>
-
-          </>
+          <DashboardStats games={games} />
 
         )}
 
-      </div>
+        {(error || logoutError) && (
 
-      <div style={{
-        display: "flex",
-        gap: "1rem",
-        flexWrap: "wrap",
-        marginTop: "1.5rem"
-      }}>
+          <div className="dashboard-error" role="alert">
 
-        <a
-          href="/dashboard.html"
-          className="secondary-button"
+            <p>{error || logoutError}</p>
+
+            <button
+              type="button"
+              className="dashboard-secondary-button"
+              disabled={busy || loading}
+              onClick={() => {
+
+                setLogoutError("");
+
+                void loadGames();
+
+              }}
+            >
+              Refresh Library
+            </button>
+
+          </div>
+
+        )}
+
+        {notification && (
+
+          <div
+            className="dashboard-notification"
+            role="status"
+          >
+
+            <span>{notification}</span>
+
+            <button
+              type="button"
+              aria-label="Dismiss notification"
+              onClick={() => setNotification("")}
+            >
+              ×
+            </button>
+
+          </div>
+
+        )}
+
+        <section
+          id="library"
+          className="dashboard-library"
         >
-          Open Existing Dashboard
-        </a>
 
-        <button
-          className="primary-button"
-          onClick={handleLogout}
-          disabled={submitting}
+          <div className="dashboard-section-heading">
+
+            <div>
+
+              <h2>My Games</h2>
+
+              <p>
+                Manage and explore your game collection.
+              </p>
+
+            </div>
+
+            <a
+              href="#add-game"
+              className="dashboard-primary-button"
+            >
+              + Add Game
+            </a>
+
+          </div>
+
+          <GameFilters
+            filter={filter}
+            search={search}
+            onFilterChange={setFilter}
+            onSearchChange={setSearch}
+          />
+
+          {!loading && (
+
+            <p className="dashboard-results-count">
+              Showing {filteredGames.length} of{" "}
+              {games.length} games
+            </p>
+
+          )}
+
+          <GameCardGrid
+            games={filteredGames}
+            loading={loading}
+            saving={busy}
+            onEdit={handleOpenEdit}
+            onRemove={handleRemoveGame}
+          />
+
+        </section>
+
+        <section
+          id="add-game"
+          className="dashboard-add-section"
         >
-          {submitting ? "Logging out..." : "Logout"}
-        </button>
 
-      </div>
+          <div className="dashboard-section-heading">
 
-      {error && (
-        <p role="alert" style={{ marginTop: "1rem" }}>
-          {error}
-        </p>
+            <div>
+
+              <h2>Add a Game</h2>
+
+              <p>
+                Add a new game to your personal library.
+              </p>
+
+            </div>
+
+          </div>
+
+          <div className="dashboard-form-card">
+
+            <GameForm
+              onSubmit={handleAddGame}
+              saving={busy || loading}
+            />
+
+          </div>
+
+        </section>
+
+      </main>
+
+      {editingGame && (
+
+        <GameModal
+          key={editingGame.id}
+          game={editingGame}
+          saving={busy}
+          onSave={handleEditGame}
+          onClose={() => setEditingGame(null)}
+        />
+
       )}
 
-    </main>
+      <footer className="dashboard-footer">
+
+        <p>
+          &copy; {new Date().getFullYear()} GameProg.
+          Your games. Your progress.
+        </p>
+
+      </footer>
+
+    </div>
   );
 }
