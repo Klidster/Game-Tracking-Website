@@ -1,3 +1,4 @@
+import { useGames } from "../hooks/useGames";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -7,6 +8,11 @@ import { signOut } from "../services/auth";
 export default function Dashboard() {
 
   const { user } = useAuth();
+  const {
+    games,
+    loading,
+    error: gamesError
+  } = useGames();
   const navigate = useNavigate();
 
   const [error, setError] = useState("");
@@ -55,6 +61,47 @@ export default function Dashboard() {
       <p>
         The new React dashboard is under development.
       </p>
+
+      <div style={{ marginTop: "2rem" }}>
+
+        <h2>Database Connection Test</h2>
+
+        {loading ? (
+
+          <p>Loading your games...</p>
+
+        ) : gamesError ? (
+
+          <p role="alert">{gamesError}</p>
+
+        ) : (
+
+          <>
+
+            <p>
+              Successfully loaded {games.length} games.
+            </p>
+
+            <ul style={{
+              paddingLeft: "1.5rem",
+              marginTop: "1rem"
+            }}>
+
+              {games.map((game) => (
+
+                <li key={game.id}>
+                  {game.name} — {game.status}
+                </li>
+
+              ))}
+
+            </ul>
+
+          </>
+
+        )}
+
+      </div>
 
       <div style={{
         display: "flex",
