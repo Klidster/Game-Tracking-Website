@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function Hero() {
   return (
     <section className="hero" id="home">
@@ -19,12 +21,12 @@ export default function Hero() {
 
         <div className="hero-actions">
 
-          <a
-            href="/login.html?mode=signup"
-            className="primary-button"
-          >
-            Get Started for Free
-          </a>
+        <Link
+          to="/register"
+          className="primary-button"
+        >
+          Get Started for Free
+        </Link>
 
           <a href="#features" className="secondary-button">
             Learn More

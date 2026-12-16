@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function CallToAction() {
   return (
     <section className="call-to-action">
@@ -10,12 +12,12 @@ export default function CallToAction() {
         Start building your personal gaming library today.
       </p>
 
-      <a
-        href="/login.html?mode=signup"
+      <Link
+        to="/register"
         className="primary-button"
       >
-        Create Your Free Account
-      </a>
+        Get Started for Free
+      </Link>
 
     </section>
   );

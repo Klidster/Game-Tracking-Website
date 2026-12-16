@@ -1,8 +1,7 @@
+import AuthForm from "../components/auth/AuthForm";
+
+import "../styles/auth.css";
+
 export default function Register() {
-  return (
-    <main>
-      <h1>Create an Account</h1>
-      <p>Registration page coming soon.</p>
-    </main>
-  );
+  return <AuthForm key="register" mode="register" />;
 }

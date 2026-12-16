@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 
 export default function Navbar() {
@@ -31,18 +32,18 @@ export default function Navbar() {
           </li>
 
           <li>
-            <a href="/login.html">
+            <Link to="/login">
               Login
-            </a>
+            </Link>
           </li>
 
           <li>
-            <a
-              href="/login.html?mode=signup"
-              className="nav-button"
+            <Link
+              to="/register"
+              className="primary-button"
             >
-              Get Started
-            </a>
+              Get Started for Free
+            </Link>
           </li>
         </ul>
 

@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function Footer() {
   return (
     <footer className="footer">
@@ -17,7 +19,9 @@ export default function Footer() {
 
         <a href="#how-it-works">How It Works</a>
 
-        <a href="/login.html">Login</a>
+        <Link to="/login">
+          Login
+        </Link>
       </div>
 
       <p>
