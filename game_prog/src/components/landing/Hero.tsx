@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Hero() {
+
+  const { user } = useAuth();
+
   return (
     <section className="hero" id="home">
       <div className="hero-text">
@@ -21,12 +25,12 @@ export default function Hero() {
 
         <div className="hero-actions">
 
-        <Link
-          to="/register"
-          className="primary-button"
-        >
-          Get Started for Free
-        </Link>
+          <Link
+            to={user ? "/dashboard" : "/register"}
+            className="primary-button"
+          >
+            {user ? "My Dashboard" : "Get Started for Free"}
+          </Link>
 
           <a href="#features" className="secondary-button">
             Learn More

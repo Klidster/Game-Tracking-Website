@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function CallToAction() {
+
+  const { user } = useAuth();
+
   return (
     <section className="call-to-action">
 
@@ -13,10 +17,10 @@ export default function CallToAction() {
       </p>
 
       <Link
-        to="/register"
+        to={user ? "/dashboard" : "/register"}
         className="primary-button"
       >
-        Get Started for Free
+        {user ? "My Dashboard" : "Get Started for Free"}
       </Link>
 
     </section>

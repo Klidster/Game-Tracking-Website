@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, loading } = useAuth();
 
   return (
     <header className="header">
@@ -13,6 +15,7 @@ export default function Navbar() {
         </a>
 
         <ul className={`nav-links ${menuOpen ? "show" : ""}`}>
+
           <li>
             <a
               href="#features"
@@ -31,20 +34,41 @@ export default function Navbar() {
             </a>
           </li>
 
-          <li>
-            <Link to="/login">
-              Login
-            </Link>
-          </li>
+          {!loading && (
+            user ? (
+              <li>
+                <Link
+                  to="/dashboard"
+                  className="primary-button"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  My Dashboard
+                </Link>
+              </li>
+            ) : (
+              <>
+                <li>
+                  <Link
+                    to="/login"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Login
+                  </Link>
+                </li>
 
-          <li>
-            <Link
-              to="/register"
-              className="primary-button"
-            >
-              Get Started for Free
-            </Link>
-          </li>
+                <li>
+                  <Link
+                    to="/register"
+                    className="primary-button"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Get Started for Free
+                  </Link>
+                </li>
+              </>
+            )
+          )}
+
         </ul>
 
         <button

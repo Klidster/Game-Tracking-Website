@@ -507,3 +507,45 @@ button {
   }
 
 }
+
+/* APPLICATION LOADING STATE */
+
+.app-loading {
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 1.5rem;
+
+  background-color: #17172b;
+  color: #b6a4ff;
+}
+
+.app-loading-spinner {
+  width: 45px;
+  height: 45px;
+
+  border: 4px solid #303047;
+  border-top-color: #7557d8;
+  border-radius: 50%;
+
+  animation: app-spin 0.8s linear infinite;
+}
+
+@keyframes app-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .app-loading-spinner {
+    animation: none;
+  }
+
+}
